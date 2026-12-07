@@ -1,0 +1,126 @@
+---
+asyncapi: "2.6.0"
+id: "urn:gov:quant-net"
+info:
+  description: "Quant-Net RPC Long-Lived Experiment Interface"
+  title: "RPC Long-Lived Experiment Endpoint"
+  version: "1.0.0"
+components:
+  messages:
+    RequestMessage:
+      name: longlivedRequest
+      messageId: longlived.request.id
+      payload:
+        "$ref": "#/components/schemas/LongLivedRequest"
+    QueryMessage:
+      name: longlivedQuery
+      messageId: longlived.query.id
+      payload:
+        "$ref": "#/components/schemas/LongLivedQuery"
+    ResponseMessage:
+      name: longlivedResponse
+      messageId: longlived.response.id
+      payload:
+        "$ref": "#/components/schemas/LongLivedResponse"
+  schemas:
+    LongLivedRequest:
+      title: longlivedRequest
+      type: object
+      required:
+        - cmd
+        - agentId
+        - payload
+      properties:
+        cmd:
+          type: string
+        agentId:
+          type: string
+        payload:
+          type: object
+          required:
+            - nodes
+            - schedule
+          properties:
+            nodes:
+              type: array
+              minItems: 1
+              items:
+                type: string
+            expType:
+              type: string
+              enum:
+                - entanglement
+                - spg
+                - shared_monitor
+                - shared_resident
+                - bsm
+            pairs:
+              type: number
+            bellState:
+              type: string
+            fidelity:
+              type: number
+            rate:
+              type: number
+            owner:
+              type: string
+            schedule:
+              $ref: "qn-schema:objects/objects.yaml#/components/schemas/LongLivedSchedule"
+    LongLivedQuery:
+      title: longlivedQuery
+      type: object
+      required:
+        - cmd
+        - agentId
+        - payload
+      properties:
+        cmd:
+          type: string
+        agentId:
+          type: string
+        payload:
+          type: object
+          required:
+            - rid
+          properties:
+            rid:
+              type: string
+            action:
+              type: string
+              enum:
+                - status
+                - pause
+                - resume
+                - cancel
+                - ticks
+            limit:
+              type: integer
+            offset:
+              type: integer
+            since_seq:
+              type: integer
+    LongLivedResponse:
+      title: longlivedResponse
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          $ref: "qn-schema:objects/objects.yaml#/components/schemas/Status"
+        rid:
+          type: string
+        rtype:
+          type: string
+        data:
+          type: array
+          items:
+            type: object
+        summary:
+          type: object
+        ticks:
+          type: array
+          items:
+            type: object
+        total:
+          type: integer
+defaultContentType: application/json
